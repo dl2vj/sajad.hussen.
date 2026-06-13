@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اختبار مواد الإنشاء</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --sand: #F2EAD3;
+    --brick: #C0522B;
+    --brick-dark: #8B3A1F;
+    --mortar: #7A7065;
+    --slate: #2C2A26;
+    --gold: #D4A843;
+    --green: #3A7D44;
+    --red: #C0392B;
+    --bg: #FAF6EE;
+    --white: #FFFFFF;
+    --shadow: 0 4px 24px rgba(44,42,38,0.10);
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--slate);
+    min-height: 100vh;
+    direction: rtl;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--brick-dark) 0%, var(--brick) 60%, var(--gold) 100%);
+    color: white;
+    padding: 28px 24px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent,
+      transparent 38px,
+      rgba(255,255,255,0.04) 38px,
+      rgba(255,255,255,0.04) 40px
+    ),
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 18px,
+      rgba(255,255,255,0.04) 18px,
+      rgba(255,255,255,0.04) 20px
+    );
+    pointer-events: none;
+  }
+  .header h1 { font-size: 1.9rem; font-weight: 900; letter-spacing: -0.5px; position: relative; }
+  .header p { font-size: 0.95rem; opacity: 0.88; margin-top: 6px; position: relative; }
+
+  /* SCOREBOARD */
+  .scoreboard {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--white);
+    border-bottom: 2px solid var(--sand);
+    flex-wrap: wrap;
+  }
+  .score-pill {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--sand);
+    padding: 7px 18px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .score-pill .num { font-size: 1.2rem; font-weight: 900; color: var(--brick); }
+  .score-pill.correct .num { color: var(--green); }
+  .score-pill.wrong .num { color: var(--red); }
+
+  /* PROGRESS BAR */
+  .progress-wrap { padding: 14px 20px 0; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.82rem; color: var(--mortar); margin-bottom: 6px; font-weight: 600; }
+  .progress-bar { height: 8px; background: #E0D9CE; border-radius: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--brick), var(--gold)); border-radius: 8px; transition: width 0.5s ease; }
+
+  /* TOPIC BADGE */
+  .topic-badge {
+    display: inline-block;
+    background: var(--brick);
+    color: white;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 4px 14px;
+    border-radius: 50px;
+    margin: 16px 20px 0;
+    letter-spacing: 0.3px;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    margin: 10px 16px 16px;
+    background: white;
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 22px 20px 18px;
+    border-top: 5px solid var(--brick);
+    transition: opacity 0.3s;
+  }
+  .q-number { font-size: 0.78rem; color: var(--mortar); font-weight: 700; margin-bottom: 10px; }
+  .q-text { font-size: 1.1rem; font-weight: 700; line-height: 1.7; margin-bottom: 18px; color: var(--slate); }
+
+  /* OPTIONS */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option-btn {
+    background: var(--sand);
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 13px 16px;
+    text-align: right;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.97rem;
+    font-weight: 600;
+    color: var(--slate);
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--brick);
+    background: #F5EAD8;
+    transform: translateX(-3px);
+  }
+  .option-btn .opt-letter {
+    min-width: 30px; height: 30px;
+    background: white;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.85rem;
+    color: var(--mortar);
+    transition: all 0.18s;
+  }
+  .option-btn.correct {
+    background: #EAF6EB;
+    border-color: var(--green);
+    color: #1E5C2A;
+  }
+  .option-btn.correct .opt-letter { background: var(--green); color: white; }
+  .option-btn.wrong {
+    background: #FBE9E7;
+    border-color: var(--red);
+    color: var(--red);
+  }
+  .option-btn.wrong .opt-letter { background: var(--red); color: white; }
+  .option-btn:disabled { cursor: default; }
+
+  /* FEEDBACK */
+  .feedback {
+    display: none;
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+  .feedback.show { display: block; }
+  .feedback.correct { background: #EAF6EB; color: #1E5C2A; border-right: 4px solid var(--green); }
+  .feedback.wrong { background: #FBE9E7; color: var(--brick-dark); border-right: 4px solid var(--red); }
+
+  /* NEXT BUTTON */
+  .next-btn {
+    display: none;
+    margin: 12px 16px 20px;
+    width: calc(100% - 32px);
+    padding: 14px;
+    background: var(--brick);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .next-btn:hover { background: var(--brick-dark); }
+  .next-btn.show { display: block; }
+
+  /* RESULTS SCREEN */
+  .results {
+    display: none;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .results.show { display: block; }
+  .results-circle {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    background: conic-gradient(var(--brick) 0%, var(--gold) var(--pct), #E0D9CE var(--pct));
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 20px;
+    position: relative;
+  }
+  .results-circle::after {
+    content: '';
+    position: absolute;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    background: white;
+  }
+  .results-inner {
+    position: relative; z-index: 2;
+    font-size: 1.6rem; font-weight: 900;
+    color: var(--brick);
+  }
+  .results h2 { font-size: 1.6rem; font-weight: 900; margin-bottom: 8px; }
+  .results-msg { color: var(--mortar); font-size: 1rem; margin-bottom: 24px; }
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .results-box {
+    background: white;
+    border-radius: 14px;
+    padding: 16px 10px;
+    box-shadow: var(--shadow);
+  }
+  .results-box .big { font-size: 1.8rem; font-weight: 900; }
+  .results-box .lbl { font-size: 0.78rem; color: var(--mortar); font-weight: 600; margin-top: 2px; }
+  .results-box.c .big { color: var(--green); }
+  .results-box.w .big { color: var(--red); }
+  .results-box.s .big { color: var(--brick); }
+  .restart-btn {
+    padding: 14px 40px;
+    background: var(--brick);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .restart-btn:hover { background: var(--brick-dark); }
+
+  /* CATEGORY FILTER */
+  .cat-wrap {
+    padding: 12px 16px 4px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .cat-btn {
+    padding: 5px 14px;
+    border: 2px solid var(--sand);
+    background: white;
+    border-radius: 50px;
+    font-family: 'Cairo', sans-serif;
+    font-size: 0.8rem; font-weight: 700;
+    cursor: pointer;
+    color: var(--mortar);
+    transition: all 0.15s;
+  }
+  .cat-btn.active {
+    background: var(--brick);
+    border-color: var(--brick);
+    color: white;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🏗️ اختبار مواد الإنشاء</h1>
+  <p>جميع المحاضرات · اختبر معلوماتك</p>
+</div>
+
+<div id="quizArea">
+  <!-- SCOREBOARD -->
+  <div class="scoreboard">
+    <div class="score-pill">سؤال <span class="num" id="qNum">1</span> / <span id="qTotal">25</span></div>
+    <div class="score-pill correct">✓ صح <span class="num" id="scoreC">0</span></div>
+    <div class="score-pill wrong">✗ خطأ <span class="num" id="scoreW">0</span></div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap">
+    <div class="progress-label"><span>التقدم</span><span id="pctLabel">0%</span></div>
+    <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+  </div>
+
+  <!-- CATEGORY FILTER -->
+  <div class="cat-wrap" id="catWrap"></div>
+
+  <!-- TOPIC -->
+  <div class="topic-badge" id="topicBadge">الطابوق</div>
+
+  <!-- QUESTION CARD -->
+  <div class="question-card" id="qCard">
+    <div class="q-number" id="qLabel">السؤال 1</div>
+    <div class="q-text" id="qText"></div>
+    <div class="options" id="optWrap"></div>
+    <div class="feedback" id="feedback"></div>
+  </div>
+
+  <button class="next-btn" id="nextBtn" onclick="nextQuestion()">السؤال التالي ←</button>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="resultsScreen">
+  <div class="results-circle" id="resCircle">
+    <div class="results-inner" id="resPct">0%</div>
+  </div>
+  <h2 id="resTitle">النتيجة</h2>
+  <p class="results-msg" id="resMsg"></p>
+  <div class="results-grid">
+    <div class="results-box c"><div class="big" id="resC">0</div><div class="lbl">إجابات صحيحة</div></div>
+    <div class="results-box w"><div class="big" id="resW">0</div><div class="lbl">إجابات خاطئة</div></div>
+    <div class="results-box s"><div class="big" id="resS">0%</div><div class="lbl">النسبة المئوية</div></div>
+  </div>
+  <button class="restart-btn" onclick="restart()">🔄 إعادة الاختبار</button>
+</div>
+
+<script>
+const ALL_QUESTIONS = [
+  // ===== الطابوق =====
+  {topic:"الطابوق", q:"ما هي الأبعاد القياسية للطابوق الطيني؟", opts:["24×11.5×7.5 سم","30×15×10 سم","20×10×5 سم","25×12×8 سم"], ans:0, exp:"الأبعاد القياسية للطابوق هي 24×11.5×7.5 سم، وقد اختيرت لتكون أفضل من حيث المناولة والتركيب."},
+  {topic:"الطابوق", q:"ما هو تصنيف الطابوق حسب التحمل الذي تتراوح مقاومته بين 16-25 ميغا باسكال؟", opts:["صنف A","صنف B","صنف C","صنف D"], ans:0, exp:"طابوق صنف A هو الذي تكون مقاومته بين 16-25 ميغا باسكال."},
+  {topic:"الطابوق", q:"ما الحد الأقصى لامتصاص الماء في طابوق صنف B؟", opts:["17%","22%","25%","30%"], ans:1, exp:"طابوق صنف B يُشمل امتصاصه 22% كحد أقصى."},
+  {topic:"الطابوق", q:"ما هو نوع الطابوق الذي تكون مساميته أقل من 25% ويُستخدم للأغراض الإنشائية فقط؟", opts:["الطابوق المجوف","الطابوق المثقب","الطابوق المصمت","الطابوق الخلوي"], ans:2, exp:"الطابوق المصمت هو الذي تكون مسامية أقل من 25% ويُستعمل للأغراض الإنشائية فقط."},
+  {topic:"الطابوق", q:"ما درجة حرارة مرحلة الانصهار في فخر الطابوق؟", opts:["600-900 درجة","115-155 درجة","400-450 درجة","1000 درجة أو أكثر"], ans:3, exp:"مرحلة الانصهار تتم بدرجة حرارة تصل إلى 1000 درجة مئوية وأكثر، حيث تنصهر الأكاسيد وتتحد."},
+  {topic:"الطابوق", q:"ما هو الطابوق الذي يُصنع من طين الكاولينات ويُستخدم في بناء الأفران؟", opts:["الطابوق الأحمر","الطابوق الناري","الطابوق المزجج","الطابوق الهندسي"], ans:1, exp:"الطابوق الناري يصنع من طين الكاولينات ويصل فخره إلى 1750 درجة مئوية، ويُستخدم كبطانة للأفران."},
+  {topic:"الطابوق", q:"ما سبب اللون الأحمر في الطابوق الطيني المحروق؟", opts:["الكلس","السيليكا","أكاسيد الحديد","الألومينات"], ans:2, exp:"أكاسيد الحديد هي التي تُعطي اللون الأحمر المميز للطابوق الطيني المحروق."},
+  {topic:"الطابوق", q:"ما هي ظاهرة التزهر في الطابوق؟", opts:["تشقق الطابوق أثناء الفخر","تبلور الأملاح الذائبة على السطح","تمدد الطابوق عند التبريد","زيادة مسامية الطابوق"], ans:1, exp:"التزهر هو ظاهرة تظهر على سطح الطابوق نتيجة تبلور الأملاح الذائبة عند تبخر الماء، وتسبب تشقق السطح."},
+  {topic:"الطابوق", q:"ما نسبة توفير الطاقة الكهربائية عند استخدام الثيرمستون مقارنةً بالطابوق العادي؟", opts:["30%","40%","60%","80%"], ans:2, exp:"أثبتت البحوث أن الثيرمستون يوفر 60% من استهلاك الطاقة الكهربائية المستخدمة في التكييف."},
+  {topic:"الطابوق", q:"ما الأبعاد القياسية للكتل الخرسانية؟", opts:["30×20×20 سم","40×25×20 سم","50×25×25 سم","35×25×20 سم"], ans:1, exp:"الأبعاد القياسية للكتل الخرسانية هي 40×25×25 سم."},
+
+  // ===== المواد الرابطة =====
+  {topic:"المواد الرابطة", q:"ما نسبة خلط الإسمنت والرمل في مونة الإسمنت المستخدمة في العراق؟", opts:["1:2 إلى 1:3","1:3 إلى 1:4","1:4 إلى 1:6","1:6 إلى 1:8"], ans:1, exp:"تتراوح نسبة الخلط في مونة الإسمنت بين 1:3 إلى 1:4 حجماً (إسمنت:رمل)."},
+  {topic:"المواد الرابطة", q:"ما المعادلة الكيميائية لتحويل حجر الكلس إلى نورة؟", opts:["CaCO3 → CaO + CO2","CaO + H2O → Ca(OH)2","Ca(OH)2 → CaCO3","CaSO4 → CaO + SO3"], ans:0, exp:"CaCO3 + حرارة → CaO + CO2، وهي عملية تسمى الكلسنة."},
+  {topic:"المواد الرابطة", q:"ما الحد الأدنى لمجموع أكسيد الكالسيوم وأكسيد المغنيسيوم في مواصفات النورة القياسية؟", opts:["55%","65%","75%","80%"], ans:0, exp:"مجموع CaO وMgO يجب أن يكون على الأقل 55% في المواصفات القياسية للنورة."},
+  {topic:"المواد الرابطة", q:"ما هي المادة الكيميائية الأساسية في الجص؟", opts:["كربونات الكالسيوم","كبريتات الكالسيوم نصف مائية","أكسيد الكالسيوم","سيليكات الكالسيوم"], ans:1, exp:"الجص هو كبريتات الكالسيوم الحاوية على نصف جزيئة ماء CaSO4·½H2O."},
+  {topic:"المواد الرابطة", q:"ما درجة الحرارة التي يفقد عندها الجبس جميع مائه ويتحول إلى جبس لا مائي؟", opts:["120 درجة","172 درجة","250 درجة","420 درجة"], ans:3, exp:"الجبس يفقد جميع مائه عند درجة حرارة 420 درجة مئوية ويتحول إلى الجبس اللامائي CaSO4."},
+
+  // ===== الحجارة =====
+  {topic:"الحجارة", q:"ما اسم الحجارة التي تكونت من ترسبات المواد على قاع البحار والأنهار؟", opts:["الصخور النارية","الصخور المتحولة","الصخور الرسوبية","الصخور الجرانيتية"], ans:2, exp:"الصخور الرسوبية (كالحجر الجيري والرملي) تكونت من ترسبات المواد على قاع المسطحات المائية."},
+  {topic:"الحجارة", q:"ما ميزة الحجارة المنتظمة (القصبية) مقارنة بالحجارة المتروكة؟", opts:["أرخص في التكلفة","تحتاج مواد رابطة أكثر","انتظام الشكل ودقة الأبعاد","أسهل في الاستخراج"], ans:2, exp:"الحجارة المنتظمة (القصبية) تتميز بانتظام الشكل ودقة الأبعاد، مما يقلل من كميات المواد الرابطة."},
+
+  // ===== مواد مانعة للرطوبة =====
+  {topic:"مواد مانعة الرطوبة", q:"ما هو الإيبوكسي من حيث طبيعته الكيميائية؟", opts:["مادة معدنية","راتنج حراري ثنائي المكون","مادة بوليمرية أحادية","مادة بيتومينية"], ans:1, exp:"الإيبوكسي هو راتنج ثنائي المكون (مكون الراتنج ومكون المصلّد) يتصلب بالتفاعل الكيميائي بينهما."},
+  {topic:"مواد مانعة الرطوبة", q:"ما سبب استخدام مواد مانعة للرطوبة في الأبنية؟", opts:["لتحسين مظهر الجدران فقط","لمنع نفاذ الرطوبة وحماية المنشأ","لزيادة وزن الجدران","لرفع درجة حرارة المبنى"], ans:1, exp:"المواد المانعة للرطوبة تُستخدم لمنع نفاذ الماء والرطوبة إلى الهيكل الإنشائي وحمايته من التدهور."},
+
+  // ===== الأصباغ =====
+  {topic:"الأصباغ", q:"ما الغرض الأساسي من إضافة مادة Extender للأصباغ؟", opts:["زيادة اللمعة","منع الترسيب وتسهيل الانتشار","تسريع الجفاف","تغيير اللون"], ans:1, exp:"مادة الـ Extender تُضاف لمنع ترسيب الصبغ وتسهيل انتشاره على السطوح."},
+  {topic:"الأصباغ", q:"قبل صبغ السطوح الخشبية، ما أول خطوة يجب القيام بها؟", opts:["وضع طبقة اللك مباشرة","تنظيف السطح من الزيوت والتشقق","إضافة مادة المعجون","تسخين الخشب"], ans:1, exp:"أول خطوة هي تنظيف السطح الخشبي جيداً من الشحوم والزيوت والتشققات قبل تطبيق أي طبقة صبغ."},
+
+  // ===== الأبواب والشبابيك =====
+  {topic:"الأبواب والشبابيك", q:"ما نوع الباب الذي يدور حول محور رأسي في منتصف الفتحة؟", opts:["باب محوري","باب منزلق","باب طي (مطوي)","باب ذو مفصلات عادية"], ans:0, exp:"الباب المحوري يدور حول محور رأسي، ويُستخدم في المداخل الكبيرة والفندقية."},
+  {topic:"الأبواب والشبابيك", q:"ما وظيفة الشريط المطاطي أو البلاستيكي في الأبواب الخارجية؟", opts:["تحسين مظهر الباب","منع تسرب الهواء والغبار والمطر","تقوية هيكل الباب","تسهيل فتح الباب"], ans:1, exp:"الأشرطة المطاطية Weather Stripping تُستخدم لمنع تسرب الهواء والغبار وماء المطر من حول الباب."},
+
+  // ===== الإسفلت =====
+  {topic:"الأسفلت", q:"ما تعريف الإسفلت من الناحية الكيميائية؟", opts:["مادة كربونية متبلورة","مادة هيدروكربونية تحتوي على البيتومين","مادة معدنية من السيليكا","خليط من الأسمنت والرمل"], ans:1, exp:"الإسفلت مادة هيدروكربونية معقدة التركيب تحتوي على البيتومين، وتُسمى ثيرموبلاست لأن خواصها تتغير بتغير درجة الحرارة."},
+  {topic:"الأسفلت", q:"ما الفرق بين الأسفلت والقطران كمواد بيتومينية؟", opts:["الأسفلت أكثر قساوة","القطران يوجد في الطبيعة والأسفلت لا","الأسفلت يوجد في الطبيعة أو يُستخرج من البترول، أما القطران فلا يوجد في الطبيعة","كلاهما متطابقان في الخصائص"], ans:2, exp:"الأسفلت يمكن أن يكون طبيعياً أو بترولياً، أما القطران فلا يوجد في الطبيعة ويُستخرج من تكرير الفحم أو البترول."},
+  {topic:"الأسفلت", q:"ما نوع الرصف الذي يستخدم خلطات الأسفلت الساخن؟", opts:["الرصف الصلب","الرصف المرن","الرصف الخرساني","الرصف الحجري"], ans:1, exp:"الرصف المرن يستخدم خلطات الأسفلت الساخن، بينما يستخدم الرصف الصلب الخلطات الخرسانية."},
+  {topic:"الأسفلت", q:"ما اختبار الحلقة والكرة في الأسفلت؟", opts:["قياس اللزوجة","اختبار نقطة الليونة (التليين)","قياس الاستطالة","قياس فقد الكتلة بالتسخين"], ans:1, exp:"اختبار الحلقة والكرة (Ring and Ball Test) يُستخدم لتحديد نقطة الليونة للأسفلت."},
+];
+
+const TOPICS = [...new Set(ALL_QUESTIONS.map(q => q.topic))];
+let activeTopics = new Set(TOPICS);
+let questions = [];
+let current = 0;
+let correct = 0;
+let wrong = 0;
+let answered = false;
+
+function shuffle(arr) {
+  for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}
+  return arr;
+}
+
+function buildCategoryBtns() {
+  const wrap = document.getElementById('catWrap');
+  wrap.innerHTML = '';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'cat-btn active';
+  allBtn.textContent = 'الكل';
+  allBtn.id = 'catAll';
+  allBtn.onclick = () => toggleAll();
+  wrap.appendChild(allBtn);
+  TOPICS.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'cat-btn active';
+    btn.textContent = t;
+    btn.dataset.topic = t;
+    btn.onclick = () => toggleTopic(t, btn);
+    wrap.appendChild(btn);
+  });
+}
+
+function toggleAll() {
+  const allActive = activeTopics.size === TOPICS.length;
+  activeTopics = allActive ? new Set([TOPICS[0]]) : new Set(TOPICS);
+  document.querySelectorAll('.cat-btn[data-topic]').forEach(b => {
+    b.classList.toggle('active', activeTopics.has(b.dataset.topic));
+  });
+  document.getElementById('catAll').classList.toggle('active', activeTopics.size === TOPICS.length);
+  restart();
+}
+
+function toggleTopic(t, btn) {
+  if(activeTopics.has(t)) {
+    if(activeTopics.size===1) return;
+    activeTopics.delete(t);
+    btn.classList.remove('active');
+  } else {
+    activeTopics.add(t);
+    btn.classList.add('active');
+  }
+  document.getElementById('catAll').classList.toggle('active', activeTopics.size===TOPICS.length);
+  restart();
+}
+
+function initQuestions() {
+  questions = shuffle(ALL_QUESTIONS.filter(q => activeTopics.has(q.topic)));
+  document.getElementById('qTotal').textContent = questions.length;
+  current = 0; correct = 0; wrong = 0;
+  updateScoreboard();
+  showQuestion();
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultsScreen').classList.remove('show');
+}
+
+function showQuestion() {
+  answered = false;
+  const q = questions[current];
+  document.getElementById('qLabel').textContent = `السؤال ${current+1}`;
+  document.getElementById('qText').textContent = q.q;
+  document.getElementById('topicBadge').textContent = q.topic;
+
+  // shuffle options
+  const indices = shuffle([0,1,2,3].slice(0, q.opts.length));
+  const correctLabel = q.opts[q.ans];
+
+  const wrap = document.getElementById('optWrap');
+  wrap.innerHTML = '';
+  const letters = ['أ','ب','ج','د'];
+  indices.forEach((origIdx, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.dataset.orig = origIdx;
+    btn.innerHTML = `<span class="opt-letter">${letters[i]}</span>${q.opts[origIdx]}`;
+    btn.onclick = () => selectAnswer(btn, origIdx, q.ans, q.exp);
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('nextBtn').classList.remove('show');
+
+  updateProgress();
+}
+
+function selectAnswer(btn, chosen, correct_ans, exp) {
+  if(answered) return;
+  answered = true;
+  const isRight = chosen === correct_ans;
+  if(isRight) correct++; else wrong++;
+  updateScoreboard();
+
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if(parseInt(b.dataset.orig) === correct_ans) b.classList.add('correct');
+    else if(b === btn && !isRight) b.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.className = 'feedback show ' + (isRight ? 'correct' : 'wrong');
+  fb.textContent = (isRight ? '✓ ممتاز! ' : '✗ الإجابة الصحيحة: ' + questions[current].opts[correct_ans] + ' — ') + exp;
+
+  const nbtn = document.getElementById('nextBtn');
+  nbtn.textContent = current+1 < questions.length ? 'السؤال التالي ←' : '🏁 عرض النتائج';
+  nbtn.classList.add('show');
+}
+
+function nextQuestion() {
+  current++;
+  if(current >= questions.length) { showResults(); return; }
+  showQuestion();
+}
+
+function updateScoreboard() {
+  document.getElementById('qNum').textContent = current+1;
+  document.getElementById('scoreC').textContent = correct;
+  document.getElementById('scoreW').textContent = wrong;
+}
+
+function updateProgress() {
+  const pct = Math.round((current/questions.length)*100);
+  document.getElementById('pFill').style.width = pct+'%';
+  document.getElementById('pctLabel').textContent = pct+'%';
+}
+
+function showResults() {
+  document.getElementById('quizArea').style.display = 'none';
+  const rs = document.getElementById('resultsScreen');
+  rs.classList.add('show');
+  const total = questions.length;
+  const pct = Math.round((correct/total)*100);
+  document.getElementById('resC').textContent = correct;
+  document.getElementById('resW').textContent = wrong;
+  document.getElementById('resS').textContent = pct+'%';
+  document.getElementById('resPct').textContent = pct+'%';
+  document.getElementById('resCircle').style.setProperty('--pct', pct+'%');
+  document.getElementById('resTitle').textContent = pct >= 85 ? '🎉 ممتاز!' : pct >= 65 ? '👍 جيد جداً' : '💪 استمر في الدراسة';
+  document.getElementById('resMsg').textContent = `أجبت على ${correct} من أصل ${total} سؤال بشكل صحيح.`;
+}
+
+function restart() {
+  document.getElementById('quizArea').style.display = 'block';
+  document.getElementById('resultsScreen').classList.remove('show');
+  initQuestions();
+}
+
+// init
+buildCategoryBtns();
+initQuestions();
+</script>
+</body>
+</html>
